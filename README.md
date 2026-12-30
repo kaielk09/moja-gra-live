@@ -28,7 +28,7 @@ Następnie otwórz stronę GitHub Pages repozytorium. Serwer nasłuchuje na porc
 
 Widz wpisuje na czacie sam nick Roblox, np. `Builder123`, albo `!skin Builder123`.
 
-Ten sam nick może otrzymać maksymalnie **5 zaakceptowanych zgłoszeń w ruchomym oknie 10 minut**. Limit jest liczony osobno dla każdego nicku Roblox.
+Ten sam nick może otrzymać maksymalnie **10 zaakceptowanych zgłoszeń w ruchomym oknie 5 minut**. Limit jest liczony osobno dla każdego nicku Roblox.
 
 ## VIP za prezent TikTok LIVE
 
