@@ -79,7 +79,7 @@ async function getAvatar(userId) {
   const stars = Math.max(1, Math.min(5, Math.round(average)));
   return {
     thumbnail: thumbs.data?.[0]?.imageUrl || "",
-    displayName: avatar.playerAvatarType || "Awatar Roblox",
+    rigType: avatar.playerAvatarType || "R15",
     stars,
     breakdown,
     itemCount: assets.length
@@ -112,10 +112,17 @@ async function submitNickname(rawNickname, source = "chat", tiktokUser = "") {
       tiktokUser,
       vip: false,
       ...avatar,
+      displayName: user.displayName || user.name,
       createdAt: Date.now()
     };
+    if (queue.length >= 50) {
+      const key = username.toLowerCase();
+      submissions.set(key, (submissions.get(key) || []).filter(time => time !== limit.timestamp));
+      sendAll({ type: "notice", message: "Kolejka jest pełna. Spróbuj ponownie za chwilę." });
+      return;
+    }
     queue.push(entry);
-    if (tiktokUser) recentNickByTiktokUser.set(tiktokUser.toLowerCase(), entry.username);
+    if (tiktokUser) recentNickByTiktokUser.set(tiktokUser.toLowerCase(), entry.id);
     sendAll({ type: "submission", entry, remaining: limit.remaining });
   } catch (error) {
     const key = username.toLowerCase();
@@ -142,6 +149,10 @@ wss.on("connection", socket => {
     try {
       const data = JSON.parse(raw.toString());
       if (data.type === "test" && typeof data.username === "string") submitNickname(data.username, "test");
+      if (data.type === "played" && typeof data.id === "string") {
+        const index = queue.findIndex(entry => entry.id === data.id);
+        if (index >= 0) queue.splice(index, 1);
+      }
     } catch {}
   });
   socket.on("close", () => clients.delete(socket));
@@ -172,20 +183,20 @@ async function startTikTok() {
       const coins = Number(gift.diamondCount ?? data.diamondCount ?? 0);
       const repeatEnd = data.repeatEnd === true || data.repeatEnd === 1 || Number(data.repeatCount || 1) === 1;
       if (!tiktokUser || coins < VIP_GIFT_COINS || !repeatEnd) return;
-      const nickname = recentNickByTiktokUser.get(tiktokUser.toLowerCase());
-      if (!nickname) {
+      const entryId = recentNickByTiktokUser.get(tiktokUser.toLowerCase());
+      if (!entryId) {
         sendAll({ type: "notice", message: `@${tiktokUser}: najpierw wpisz swój nick Roblox na czacie, a potem wyślij prezent za co najmniej 1 monetę.` });
         return;
       }
-      const index = queue.findIndex(entry => entry.username.toLowerCase() === nickname.toLowerCase());
+      const index = queue.findIndex(entry => entry.id === entryId);
       if (index < 0) {
-        sendAll({ type: "notice", message: `@${tiktokUser}: zgłoszenie @${nickname} jest już ocenione lub nie ma go w kolejce.` });
+        sendAll({ type: "notice", message: `@${tiktokUser}: Twoje zgłoszenie jest już ocenione lub nie ma go w kolejce.` });
         return;
       }
       const [entry] = queue.splice(index, 1);
       entry.vip = true;
       queue.unshift(entry);
-      sendAll({ type: "vip", entry, message: `VIP! @${nickname} wskakuje na początek kolejki.` });
+      sendAll({ type: "vip", entry, message: `VIP! @${entry.username} wskakuje na początek kolejki.` });
     });
     liveConnection.on("disconnected", () => {
       liveStatus = "offline";
@@ -198,7 +209,7 @@ async function startTikTok() {
   }
 }
 
-server.listen(PORT, () => {
+server.listen(PORT, "127.0.0.1", () => {
   console.log(`Moja Gra LIVE server: http://localhost:${PORT}`);
   startTikTok();
 });
