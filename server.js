@@ -5,8 +5,8 @@ const { TikTokLiveConnection, WebcastEvent } = require("tiktok-live-connector");
 
 const PORT = Number(process.env.PORT || 8080);
 const TIKTOK_USERNAME = (process.env.TIKTOK_USERNAME || "").replace(/^@/, "").trim();
-const LIMIT = 5;
-const WINDOW_MS = 10 * 60 * 1000;
+const LIMIT = 10;
+const WINDOW_MS = 5 * 60 * 1000;
 const submissions = new Map();
 const clients = new Set();
 const queue = [];
@@ -94,7 +94,7 @@ async function submitNickname(rawNickname, source = "chat", tiktokUser = "") {
   }
   const limit = checkLimit(username);
   if (!limit.allowed) {
-    sendAll({ type: "limited", username, message: `@${username}: limit 5 zgłoszeń na 10 minut został wykorzystany.` });
+    sendAll({ type: "limited", username, message: `@${username}: limit 10 zgłoszeń na 5 minut został wykorzystany.` });
     return;
   }
 
@@ -163,7 +163,8 @@ async function startTikTok() {
       const text = String(data.comment || "").trim();
       // Akceptujemy sam nick lub format: !skin nick / !ocen nick.
       const match = text.match(/^(?:!skin\s+|!ocen\s+)?@?([a-zA-Z0-9_]{3,20})$/i);
-      if (match) submitNickname(match[1], "tiktok");
+      const tiktokUser = String(data.user?.uniqueId || data.uniqueId || "").trim();
+      if (match) submitNickname(match[1], "tiktok", tiktokUser);
     });
     liveConnection.on(WebcastEvent.GIFT, data => {
       const tiktokUser = String(data.user?.uniqueId || data.uniqueId || "").trim();
