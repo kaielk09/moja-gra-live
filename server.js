@@ -10,6 +10,8 @@ const WINDOW_MS = 10 * 60 * 1000;
 const submissions = new Map();
 const clients = new Set();
 const queue = [];
+const recentNickByTiktokUser = new Map();
+const VIP_GIFT_COINS = 1;
 let liveConnection = null;
 let liveStatus = "offline";
 
@@ -84,7 +86,7 @@ async function getAvatar(userId) {
   };
 }
 
-async function submitNickname(rawNickname, source = "chat") {
+async function submitNickname(rawNickname, source = "chat", tiktokUser = "") {
   const username = cleanNickname(rawNickname);
   if (username.length < 3) {
     sendAll({ type: "notice", message: "Nick Roblox musi mieć co najmniej 3 znaki." });
@@ -107,10 +109,13 @@ async function submitNickname(rawNickname, source = "chat") {
       userId: user.id,
       profileUrl: `https://www.roblox.com/users/${user.id}/profile`,
       source,
+      tiktokUser,
+      vip: false,
       ...avatar,
       createdAt: Date.now()
     };
     queue.push(entry);
+    if (tiktokUser) recentNickByTiktokUser.set(tiktokUser.toLowerCase(), entry.username);
     sendAll({ type: "submission", entry, remaining: limit.remaining });
   } catch (error) {
     const key = username.toLowerCase();
@@ -159,6 +164,27 @@ async function startTikTok() {
       // Akceptujemy sam nick lub format: !skin nick / !ocen nick.
       const match = text.match(/^(?:!skin\s+|!ocen\s+)?@?([a-zA-Z0-9_]{3,20})$/i);
       if (match) submitNickname(match[1], "tiktok");
+    });
+    liveConnection.on(WebcastEvent.GIFT, data => {
+      const tiktokUser = String(data.user?.uniqueId || data.uniqueId || "").trim();
+      const gift = data.giftDetails || data.gift || {};
+      const coins = Number(gift.diamondCount ?? data.diamondCount ?? 0);
+      const repeatEnd = data.repeatEnd === true || data.repeatEnd === 1 || Number(data.repeatCount || 1) === 1;
+      if (!tiktokUser || coins < VIP_GIFT_COINS || !repeatEnd) return;
+      const nickname = recentNickByTiktokUser.get(tiktokUser.toLowerCase());
+      if (!nickname) {
+        sendAll({ type: "notice", message: `@${tiktokUser}: najpierw wpisz swój nick Roblox na czacie, a potem wyślij prezent za co najmniej 1 monetę.` });
+        return;
+      }
+      const index = queue.findIndex(entry => entry.username.toLowerCase() === nickname.toLowerCase());
+      if (index < 0) {
+        sendAll({ type: "notice", message: `@${tiktokUser}: zgłoszenie @${nickname} jest już ocenione lub nie ma go w kolejce.` });
+        return;
+      }
+      const [entry] = queue.splice(index, 1);
+      entry.vip = true;
+      queue.unshift(entry);
+      sendAll({ type: "vip", entry, message: `VIP! @${nickname} wskakuje na początek kolejki.` });
     });
     liveConnection.on("disconnected", () => {
       liveStatus = "offline";
