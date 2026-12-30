@@ -1,0 +1,17 @@
+{
+  "name": "moja-gra-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interaktywna gra Roblox Avatar Rating dla TikTok LIVE",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.1.0",
+    "ws": "^8.18.0"
+  }
+}
