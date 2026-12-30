@@ -103,6 +103,99 @@ body{background:radial-gradient(ellipse at 50% -15%,#25486b 0,transparent 43%),r
 @media(max-width:410px){.app{gap:12px}.hero{padding:16px}.stage{gap:9px}.avatar,.avatar img{height:190px;min-height:190px}.rating{padding:12px}.bottom{grid-template-columns:1fr 1fr}.barline{grid-template-columns:88px minmax(0,1fr) 24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* COLORFUL STUDIO EDITION — broadcast-ready polish */
+:root{
+ --mint:#7cf7d2;--blue:#79b7ff;--violet:#b69aff;--pink:#ff8fc9;
+ --gold:#ffda82;--cyan:#73e8ff;--line:#344866;
+}
+body{
+ background:
+  radial-gradient(ellipse at 8% 12%,#293d7a55 0,transparent 34%),
+  radial-gradient(ellipse at 92% 38%,#773b7950 0,transparent 32%),
+  radial-gradient(ellipse at 50% 100%,#176b5b33 0,transparent 38%),
+  #070b15;
+}
+.app{gap:17px}
+.logo{
+ background:linear-gradient(135deg,#83f4d0 0%,#78b8ff 48%,#c49bff 100%);
+ box-shadow:0 8px 30px #77baff44,0 0 0 1px #ffffff30 inset;
+}
+.live{background:linear-gradient(110deg,#123b39,#142e4c);border-color:#3a7774}
+.hero{
+ background:
+  radial-gradient(circle at 100% 0%,#7555a533,transparent 36%),
+  linear-gradient(135deg,#1b3454 0%,#14263e 52%,#171c37 100%);
+ border-color:#456083;
+}
+.eyebrow{background:linear-gradient(90deg,#153f42,#24365c);border-color:#477b83;color:#9af7df}
+.hero h1{
+ background:linear-gradient(95deg,#fff 5%,#a7f4df 43%,#a9c8ff 78%,#e0b5ff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.avatar{
+ background:
+  radial-gradient(circle at 24% 18%,#8c8aff33,transparent 32%),
+  radial-gradient(circle at 75% 82%,#52e7c433,transparent 38%),
+  linear-gradient(145deg,#244568,#17283f 65%,#282044);
+ border-color:#4c6b92;
+}
+.rating{
+ background:
+  radial-gradient(circle at 100% 0%,#6d55a522,transparent 44%),
+  linear-gradient(155deg,#172943,#10182a);
+}
+.stars{color:#ffdc79;text-shadow:0 0 18px #ffcf5c66}
+.score{background:linear-gradient(90deg,#8ff0d4,#8abaff,#c7a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.section,.mini,.info-card{
+ background:
+  radial-gradient(circle at 100% 0%,#5576a511,transparent 40%),
+  linear-gradient(145deg,#142238,#0c1525);
+ border-color:#344b6b;
+}
+.section-head strong{color:#e6f0ff}
+.section-head span{color:#a7bad4}
+.fill{background:linear-gradient(90deg,#65a8ff 0%,#8d9cff 48%,#77f0c7 100%)}
+.barline:nth-child(2) .fill{background:linear-gradient(90deg,#8b8bff,#c39aff)}
+.barline:nth-child(3) .fill{background:linear-gradient(90deg,#ff9bca,#ffc18a)}
+.barline:nth-child(4) .fill{background:linear-gradient(90deg,#63dce9,#78efc2)}
+.test input{border-color:#3b5273;background:#0b1527}
+.test input:focus{border-color:#80c8ff;box-shadow:0 0 0 3px #79b7ff22}
+.test button{
+ background:linear-gradient(110deg,#7cf1c9,#7dbaff 58%,#b69aff);
+ box-shadow:0 7px 20px #5ca9e933;
+}
+#sendGift{
+ background:linear-gradient(110deg,#ffe6a0,#ffbd72 52%,#ff91bd)!important;
+ box-shadow:0 7px 20px #e6a14a33!important;
+ color:#38240c!important;
+}
+.pill{background:linear-gradient(110deg,#1b3450,#26304c);border-color:#3b5577}
+.pill.vip-pill{background:linear-gradient(110deg,#fff0ad,#f0bd58);color:#3b2708}
+.info-card:nth-child(1){border-top:2px solid #78e7d0}
+.info-card:nth-child(2){border-top:2px solid #83b4ff}
+.vip-card{border-top:2px solid #ffd36b}
+.step b{background:linear-gradient(135deg,#214b56,#293c68);color:#a6f6df}
+#chatLog{background:linear-gradient(145deg,#091525,#111b31)!important;border-color:#354c6d!important}
+.footer{color:#91a5c4;letter-spacing:1.7px}
+button,input{font:inherit}
+.test button:active{transform:translateY(1px) scale(.99)}
+@media(max-width:520px){
+ body{padding:10px 8px}
+ .app{gap:12px}
+ .hero{padding:16px}
+ .hero h1{letter-spacing:-1px}
+ .test{flex-wrap:wrap}
+ .test input{flex:1 1 100%;min-height:43px}
+ .test button{min-height:43px;flex:1}
+ #sendGift{flex:1 1 100%}
+}
+@media(min-width:700px){
+ body{padding-top:30px;padding-bottom:30px}
+ .app{width:min(100%,620px)}
+ .hero{padding:24px}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><strong>MOJA GRA LIVE</strong><small>ROBLOX AVATAR RATING</small></div></div><div class="live"><i class="dot"></i><span id="liveState">ŁĄCZENIE</span></div></header>
@@ -192,7 +285,7 @@ function connect(){
    }
    if(data.type==="notice"||data.type==="limited")setNotice(data.message);
   };
-  socket.onclose=()=>{$("liveState").textContent="SERWER OFFLINE";$("serverState").textContent="Serwer: offline";setNotice("Serwer testowy rozłączony. Uruchom skrypt ponownie w Termux.");if(!reconnectTimer)reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},3000)};
+  socket.onclose=()=>{$("liveState").textContent="SERWER OFFLINE";$("serverState").textContent="Serwer: offline";setNotice("Serwer testowy rozłączony. Sprawdź, czy serwer jest uruchomiony.");if(!reconnectTimer)reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},3000)};
   socket.onerror=()=>{try{socket.close()}catch{}};
  }
  attempt();
