@@ -1,0 +1,41 @@
+# Moja Gra LIVE — Roblox Avatar Rating
+
+Ekran gry jest w `index.html` i można go opublikować przez GitHub Pages. Serwer TikTok LIVE działa lokalnie na komputerze.
+
+## Uruchomienie serwera
+
+Wymagany Node.js 20 lub nowszy.
+
+```bash
+npm install
+```
+
+Windows CMD:
+```cmd
+set TIKTOK_USERNAME=twoj_nick_tiktok
+npm start
+```
+
+PowerShell:
+```powershell
+$env:TIKTOK_USERNAME="twoj_nick_tiktok"
+npm start
+```
+
+Następnie otwórz stronę GitHub Pages repozytorium. Serwer nasłuchuje na porcie 8080.
+
+## Zgłoszenia z TikToka
+
+Widz wpisuje na czacie sam nick Roblox, np. `Builder123`, albo `!skin Builder123`.
+
+Ten sam nick może otrzymać maksymalnie **5 zaakceptowanych zgłoszeń w ruchomym oknie 10 minut**. Limit jest liczony osobno dla każdego nicku Roblox.
+
+## Punktacja
+
+Wersja 1 stosuje jawne zasady punktacji na podstawie wyposażenia zwróconego przez Roblox: ubrania, dodatki, elementy awatara i różnorodność typów elementów. Nie jest to analiza estetyczna AI ani ocena osoby. Wynik to 1–5 gwiazdek.
+
+## Ważne
+
+- Nie wpisuj tokenów ani haseł do plików repozytorium.
+- Połączenie TikTok LIVE wymaga publicznie dostępnego LIVE i zgodności biblioteki `tiktok-live-connector` z aktualnym TikTok.
+- Panel testowy pozwala sprawdzić nick bez wysyłania wiadomości na LIVE.
