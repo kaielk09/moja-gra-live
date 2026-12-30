@@ -30,11 +30,11 @@ function checkLimit(username) {
   const recent = (submissions.get(key) || []).filter(time => now - time < WINDOW_MS);
   if (recent.length >= LIMIT) {
     submissions.set(key, recent);
-    return { allowed: false, remaining: 0, waitMs: WINDOW_MS - (now - recent[0]) };
+    return { allowed: false, remaining: 0, waitMs: WINDOW_MS - (now - recent[0]), timestamp: null };
   }
   recent.push(now);
   submissions.set(key, recent);
-  return { allowed: true, remaining: LIMIT - recent.length, waitMs: 0 };
+  return { allowed: true, remaining: LIMIT - recent.length, waitMs: 0, timestamp: now };
 }
 
 async function robloxUser(username) {
@@ -113,6 +113,8 @@ async function submitNickname(rawNickname, source = "chat") {
     queue.push(entry);
     sendAll({ type: "submission", entry, remaining: limit.remaining });
   } catch (error) {
+    const key = username.toLowerCase();
+    submissions.set(key, (submissions.get(key) || []).filter(time => time !== limit.timestamp));
     sendAll({ type: "notice", message: `@${username}: ${error.message}` });
   }
 }
