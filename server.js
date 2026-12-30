@@ -1,5 +1,6 @@
 const http = require("node:http");
 const { URL } = require("node:url");
+const { randomUUID } = require("node:crypto");
 const WebSocket = require("ws");
 const { TikTokLiveConnection, WebcastEvent } = require("tiktok-live-connector");
 
@@ -103,9 +104,8 @@ async function submitNickname(rawNickname, source = "chat", tiktokUser = "") {
     const user = await robloxUser(username);
     const avatar = await getAvatar(user.id);
     const entry = {
-      id: `${user.id}-${Date.now()}`,
+      id: `${user.id}-${randomUUID()}`,
       username: user.name,
-      displayName: user.displayName || user.name,
       userId: user.id,
       profileUrl: `https://www.roblox.com/users/${user.id}/profile`,
       source,
@@ -134,10 +134,10 @@ async function submitNickname(rawNickname, source = "chat", tiktokUser = "") {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   if (url.pathname === "/health") {
-    res.writeHead(200, { "content-type": "application/json" });
+    res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
     return res.end(JSON.stringify({ ok: true, liveStatus, queueLength: queue.length }));
   }
-  res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+  res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" });
   res.end("Moja Gra LIVE server is running. Open index.html in your browser.");
 });
 
