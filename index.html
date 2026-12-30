@@ -110,7 +110,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#25486b 0,transparent 43%),r
 <div class="stage"><div class="avatar" id="avatar"><div class="placeholder"><span class="cube">◇</span>Czekamy na<br>pierwszy awatar</div></div><div class="rating" id="rating"><small>OCENA STYLU</small><div class="stars" id="stars">☆☆☆☆☆</div><div class="score" id="score">—<span> / 5</span></div><div class="who-line"><div class="who" id="nickname">Nikt jeszcze nie oceniony</div><span class="vip-tag" id="vipTag">✦ VIP</span></div><div class="sub" id="subline">Twój nick może być następny!</div></div></div></section>
 <section class="section"><div class="section-head"><strong>ANALIZA AWATARA</strong><span>OCENA AUTOMATYCZNA</span></div><div class="bars" id="bars"><div class="barline"><span>Ubrania</span><div class="track"><div class="fill"></div></div><b>—</b></div><div class="barline"><span>Dodatki</span><div class="track"><div class="fill"></div></div><b>—</b></div><div class="barline"><span>Elementy</span><div class="track"><div class="fill"></div></div><b>—</b></div><div class="barline"><span>Różnorodność</span><div class="track"><div class="fill"></div></div><b>—</b></div></div></section>
 <div class="bottom"><section class="mini"><h3>⌁ KOLEJKA</h3><div class="queue" id="queue"><span class="empty">Kolejka jest pusta</span></div></section><section class="mini"><h3>✧ KOMENDY CZATU</h3><div class="empty"><b>Builder123</b><br><b>!skin Builder123</b><br><b>!ocen Builder123</b><br><span style="display:block;margin-top:8px;color:#91a5bf">Każdy format dodaje awatar do kolejki.</span></div></section></div>
-<section class="section"><div class="section-head"><strong>PANEL TESTOWY</strong><span class="status" id="serverState">Serwer: sprawdzanie…</span></div><div class="test"><input id="testNick" maxlength="20" placeholder="Wpisz nick Roblox"><button id="testButton">SPRAWDŹ</button></div><div class="notice" id="notice">Połącz lokalny serwer, aby odbierać wiadomości z TikTok LIVE.</div></section>
+<section class="section"><div class="section-head"><strong>TESTOWY CZAT LIVE</strong><span class="status" id="serverState">Serwer: sprawdzanie…</span></div><div id="chatLog" style="height:116px;overflow:auto;background:#091321;border:1px solid #263c58;border-radius:12px;padding:9px;font-size:11px;color:#b9c9dc"><div class="empty">Tutaj pojawią się wiadomości testowych widzów.</div></div><div class="test"><input id="viewerName" maxlength="32" value="Viewer123" placeholder="Nick widza"><input id="chatMessage" maxlength="100" placeholder="Wiadomość, np. Builder123"><button id="sendChat">WYŚLIJ</button></div><div class="test"><button id="sendGift" style="width:100%;min-height:42px">🎁 WYŚLIJ TESTOWY PREZENT VIP (1 MONETA)</button></div><div class="notice" id="notice">Tryb testowy: wpisz nick Roblox jako wiadomość czatu, a potem przetestuj prezent VIP.</div></section>
 
 <section class="info-grid" aria-label="Zasady gry">
  <article class="info-card">
@@ -162,7 +162,7 @@ function playNext(){
  $("stars").textContent="★".repeat(entry.stars)+"☆".repeat(5-entry.stars);
  $("score").innerHTML=entry.stars+'<span> / 5</span>';
  $("nickname").textContent=entry.displayName+" (@"+entry.username+")";
- $("subline").textContent=entry.itemCount+" elementów · "+(entry.source==="tiktok"?"TikTok LIVE":"panel testowy");
+ $("subline").textContent=entry.itemCount+" elementów · "+(entry.source==="tiktok"?"TikTok LIVE":"testowy czat");
  const names=["ubrania","dodatki","elementyAwatara","różnorodność"];
  const rows=$("bars").querySelectorAll(".barline");
  names.forEach((key,i)=>{const value=entry.breakdown[key]||1;rows[i].querySelector(".fill").style.width=(value/5*100)+"%";rows[i].querySelector("b").textContent=value+"/5"});
@@ -174,14 +174,16 @@ function playNext(){
  },9000);
 }
 function connect(){
- const candidates=["ws://127.0.0.1:8080","ws://localhost:8080"];
+ const scheme=location.protocol==="https:"?"wss:":"ws:";const candidates=[scheme+"//"+location.host];
  let index=0;
  function attempt(){
   try{socket=new WebSocket(candidates[index])}catch{index++;if(index<candidates.length)setTimeout(attempt,1000);return}
-  socket.onopen=()=>{$("liveState").textContent="SERWER POŁĄCZONY";$("serverState").textContent="Serwer: połączony";setNotice("Połączono z lokalnym serwerem. Czat TikTok LIVE jest gotowy.")};
+  socket.onopen=()=>{$("liveState").textContent="SERWER POŁĄCZONY";$("serverState").textContent="Serwer: połączony";setNotice("Połączono! To testowy czat — możesz wysyłać nicki i prezenty VIP.")};
   socket.onmessage=e=>{
    let data;try{data=JSON.parse(e.data)}catch{return}
-   if(data.type==="status"){$("liveState").textContent=data.status==="connected"?"LIVE POŁĄCZONY":data.status==="needs_username"?"USTAW NICK":"SERWER OFFLINE";$("liveState").title=data.error||data.status;}
+   if(data.type==="status"){$("liveState").textContent=data.status==="test_mode"?"TRYB TESTOWY":"SERWER OFFLINE";$("liveState").title="Symulowany czat — bez połączenia z TikTok LIVE";}
+   if(data.type==="snapshot"&&Array.isArray(data.queue)){waiting.splice(0,waiting.length,...data.queue);if(!showing)playNext();renderQueue();}
+   if(data.type==="chat_message"){const log=$("chatLog");if(log.querySelector(".empty"))log.innerHTML="";const line=document.createElement("div");line.style.margin="4px 0";const who=document.createElement("b");who.style.color="#78f3ca";who.textContent=data.viewer+": ";line.appendChild(who);line.appendChild(document.createTextNode(data.message));log.appendChild(line);log.scrollTop=log.scrollHeight;}
    if(data.type==="submission"){showEntry(data.entry);setNotice("Dodano @"+data.entry.username+" do kolejki · pozostało "+data.remaining+" zgłoszeń w limicie.");}
    if(data.type==="vip"){
     const index=waiting.findIndex(x=>x.id===data.entry.id);
@@ -190,19 +192,25 @@ function connect(){
    }
    if(data.type==="notice"||data.type==="limited")setNotice(data.message);
   };
-  socket.onclose=()=>{$("liveState").textContent="SERWER OFFLINE";$("serverState").textContent="Serwer: offline";setNotice("Uruchom serwer na komputerze: npm start");if(!reconnectTimer)reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},3000)};
+  socket.onclose=()=>{$("liveState").textContent="SERWER OFFLINE";$("serverState").textContent="Serwer: offline";setNotice("Serwer testowy rozłączony. Uruchom skrypt ponownie w Termux.");if(!reconnectTimer)reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},3000)};
   socket.onerror=()=>{try{socket.close()}catch{}};
  }
  attempt();
 }
-function test(){
- const username=$("testNick").value.trim();
- if(!username)return setNotice("Wpisz nick Roblox.");
- if(!socket||socket.readyState!==WebSocket.OPEN)return setNotice("Najpierw uruchom lokalny serwer Node.js.");
- socket.send(JSON.stringify({type:"test",username}));$("testNick").value="";
+function sendChat(){
+ const viewer=$("viewerName").value.trim()||"Viewer123",message=$("chatMessage").value.trim();
+ if(!message)return setNotice("Wpisz wiadomość do testowego czatu.");
+ if(!socket||socket.readyState!==WebSocket.OPEN)return setNotice("Serwer nie jest połączony.");
+ socket.send(JSON.stringify({type:"test_chat",viewer,message}));$("chatMessage").value="";
 }
-$("testButton").addEventListener("click",test);
-$("testNick").addEventListener("keydown",e=>{if(e.key==="Enter")test()});
-fetch("http://127.0.0.1:8080/health").then(r=>r.json()).then(()=>$("serverState").textContent="Serwer: dostępny").catch(()=>$("serverState").textContent="Serwer: oczekuje");
+function sendGift(){
+ const viewer=$("viewerName").value.trim()||"Viewer123";
+ if(!socket||socket.readyState!==WebSocket.OPEN)return setNotice("Serwer nie jest połączony.");
+ socket.send(JSON.stringify({type:"test_gift",viewer}));
+}
+$("sendChat").addEventListener("click",sendChat);
+$("chatMessage").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+$("sendGift").addEventListener("click",sendGift);
+fetch("/health").then(r=>r.json()).then(()=>$("serverState").textContent="Serwer: dostępny · tryb testowy").catch(()=>$("serverState").textContent="Serwer: oczekuje");
 connect();
 </script></body></html>
