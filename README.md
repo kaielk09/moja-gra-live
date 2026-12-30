@@ -22,7 +22,7 @@ $env:TIKTOK_USERNAME="twoj_nick_tiktok"
 npm start
 ```
 
-Następnie otwórz stronę GitHub Pages repozytorium. Serwer nasłuchuje na porcie 8080.
+Następnie otwórz stronę GitHub Pages repozytorium. Serwer nasłuchuje lokalnie na `127.0.0.1:8080` i nie udostępnia portu innym urządzeniom w sieci.
 
 ## Zgłoszenia z TikToka
 
@@ -43,3 +43,11 @@ Wersja 1 stosuje jawne zasady punktacji na podstawie wyposażenia zwróconego pr
 - Nie wpisuj tokenów ani haseł do plików repozytorium.
 - Połączenie TikTok LIVE wymaga publicznie dostępnego LIVE i zgodności biblioteki `tiktok-live-connector` z aktualnym TikTok.
 - Panel testowy pozwala sprawdzić nick bez wysyłania wiadomości na LIVE.
+
+
+## Kolejka i bezpieczeństwo
+
+- Kolejka ma limit 50 oczekujących wpisów, aby nie rosła bez końca.
+- Po pokazaniu awatara ekran wysyła potwierdzenie do serwera, a wpis jest usuwany z kolejki serwerowej.
+- Prezent VIP jest przypisywany do konkretnego zgłoszenia widza, a nie tylko do samej nazwy nicku Roblox.
+- Panel testowy i obsługa czatu korzystają z tej samej walidacji nicku i limitu.
