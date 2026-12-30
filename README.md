@@ -30,6 +30,10 @@ Widz wpisuje na czacie sam nick Roblox, np. `Builder123`, albo `!skin Builder123
 
 Ten sam nick może otrzymać maksymalnie **5 zaakceptowanych zgłoszeń w ruchomym oknie 10 minut**. Limit jest liczony osobno dla każdego nicku Roblox.
 
+## VIP za prezent TikTok LIVE
+
+Widz najpierw wpisuje swój nick Roblox na czacie. Następnie wysyła prezent o wartości co najmniej 1 monety. Serwer przypisuje VIP do ostatniego nicku Roblox zgłoszonego przez tego widza: awatar otrzymuje złotą ramkę, plakietkę VIP i trafia na początek kolejki. Wymaga to zdarzeń prezentów dostępnych w aktualnej wersji biblioteki TikTok LIVE. Testowy panel nicków nie przyznaje VIP.
+
 ## Punktacja
 
 Wersja 1 stosuje jawne zasady punktacji na podstawie wyposażenia zwróconego przez Roblox: ubrania, dodatki, elementy awatara i różnorodność typów elementów. Nie jest to analiza estetyczna AI ani ocena osoby. Wynik to 1–5 gwiazdek.
