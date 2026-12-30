@@ -61,6 +61,48 @@ body{padding:24px 14px;background:radial-gradient(ellipse at 50% -12%,#23476b 0,
 @media(max-width:390px){body{padding:10px 8px}.app{gap:11px}.hero{padding:15px}.hero h1{font-size:30px}.stage{gap:8px}.avatar,.avatar img{height:184px;min-height:184px}.rating{padding:11px}.stars{font-size:22px}.score{font-size:33px}.barline{grid-template-columns:91px 1fr 24px}.info-grid{gap:8px}.info-card{padding:12px}.mini{padding:12px}}
 @media(max-width:340px){.stage{grid-template-columns:1fr}.avatar,.avatar img{height:220px;min-height:220px}.info-grid{grid-template-columns:1fr}.vip-card{grid-column:auto}}
 
+
+/* Refined broadcast-ready presentation */
+:root{--mint:#78f3ca;--blue:#8bb8ff;--gold:#ffda82}
+body{background:radial-gradient(ellipse at 50% -15%,#25486b 0,transparent 43%),radial-gradient(ellipse at 100% 70%,#102d2b 0,transparent 38%),#070b13}
+.app{width:min(100%,590px);gap:16px}
+.top{position:relative;padding:5px 4px 9px}
+.logo{position:relative;overflow:hidden}
+.logo:after{content:"";position:absolute;inset:2px;border:1px solid #ffffff55;border-radius:13px}
+.live{font-weight:850;letter-spacing:.7px;box-shadow:0 5px 20px #0003}
+.hero{background:linear-gradient(145deg,#172e49,#101b2c 68%,#101927);border-color:#35516f;box-shadow:0 24px 70px #0008}
+.hero h1{font-size:clamp(31px,7vw,42px);letter-spacing:-1.7px}
+.hero p{font-size:12px;line-height:1.75;max-width:470px}
+.stage{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)}
+.avatar{min-height:240px;border-radius:24px;box-shadow:inset 0 0 50px #8acbff10,0 12px 30px #0003}
+.avatar img{height:240px;object-fit:contain}
+.rating{min-width:0;border-radius:24px;background:linear-gradient(155deg,#142238,#0b1421);box-shadow:inset 0 1px #ffffff0a}
+.stars{font-size:clamp(21px,5vw,30px);letter-spacing:1px}
+.score{font-variant-numeric:tabular-nums}
+.who{overflow-wrap:anywhere}
+.section,.mini,.info-card{box-shadow:0 12px 32px #0002,inset 0 1px #ffffff08}
+.section-head strong,.mini h3,.info-card h3{letter-spacing:1.6px}
+.barline{grid-template-columns:104px minmax(0,1fr) 28px}
+.track{height:9px;border:1px solid #ffffff08}
+.fill{border-radius:99px;box-shadow:0 0 14px #72efc255}
+.bottom{grid-template-columns:1.15fr .85fr}
+.mini{min-width:0}
+.queue{max-height:88px;overflow:auto;align-content:flex-start}
+.pill{font-weight:700}
+.pill:first-child{border-color:#5b789a}
+.pill.vip-pill{border-color:#ffe4a0}
+.info-card{background:linear-gradient(145deg,#142238,#0c1523)}
+.info-card h3{font-size:10px}
+.limit-number{font-variant-numeric:tabular-nums}
+.vip-card{background:linear-gradient(115deg,#352b1b,#171c29 72%);border-color:#8b6b34}
+.test input{min-height:44px}
+.test button{min-height:44px}
+.test button:focus-visible,.test input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.notice{padding-top:8px}
+.footer{border-top:1px solid #26385066}
+@media(max-width:410px){.app{gap:12px}.hero{padding:16px}.stage{gap:9px}.avatar,.avatar img{height:190px;min-height:190px}.rating{padding:12px}.bottom{grid-template-columns:1fr 1fr}.barline{grid-template-columns:88px minmax(0,1fr) 24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><strong>MOJA GRA LIVE</strong><small>ROBLOX AVATAR RATING</small></div></div><div class="live"><i class="dot"></i><span id="liveState">ŁĄCZENIE</span></div></header>
@@ -95,6 +137,7 @@ const $=id=>document.getElementById(id);
 let socket=null;
 const waiting=[];
 let showing=false;
+let reconnectTimer=null;
 function setNotice(text){$("notice").textContent=text}
 function renderQueue(){
  const root=$("queue");root.innerHTML="";
@@ -119,31 +162,35 @@ function playNext(){
  $("stars").textContent="★".repeat(entry.stars)+"☆".repeat(5-entry.stars);
  $("score").innerHTML=entry.stars+'<span> / 5</span>';
  $("nickname").textContent=entry.displayName+" (@"+entry.username+")";
- $("subline").textContent=entry.itemCount+" elementów wyposażenia · "+(entry.source==="tiktok"?"TikTok LIVE":"test");
+ $("subline").textContent=entry.itemCount+" elementów · "+(entry.source==="tiktok"?"TikTok LIVE":"panel testowy");
  const names=["ubrania","dodatki","elementyAwatara","różnorodność"];
  const rows=$("bars").querySelectorAll(".barline");
  names.forEach((key,i)=>{const value=entry.breakdown[key]||1;rows[i].querySelector(".fill").style.width=(value/5*100)+"%";rows[i].querySelector("b").textContent=value+"/5"});
  setNotice((entry.vip?"✦ VIP! ":"")+"Teraz oceniamy @"+entry.username+".");
- window.currentShowTimer=setTimeout(()=>{waiting.shift();showing=false;renderQueue();playNext()},9000);
+ window.currentShowTimer=setTimeout(()=>{
+  const finished=waiting.shift();
+  if(finished&&socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"played",id:finished.id}));
+  showing=false;renderQueue();playNext();
+ },9000);
 }
 function connect(){
  const candidates=["ws://127.0.0.1:8080","ws://localhost:8080"];
  let index=0;
  function attempt(){
   try{socket=new WebSocket(candidates[index])}catch{index++;if(index<candidates.length)setTimeout(attempt,1000);return}
-  socket.onopen=()=>{$("liveState").textContent="SERWER OK";$("serverState").textContent="Serwer: połączony";setNotice("Połączono z lokalnym serwerem. Czat TikTok LIVE jest gotowy.")};
+  socket.onopen=()=>{$("liveState").textContent="SERWER POŁĄCZONY";$("serverState").textContent="Serwer: połączony";setNotice("Połączono z lokalnym serwerem. Czat TikTok LIVE jest gotowy.")};
   socket.onmessage=e=>{
    let data;try{data=JSON.parse(e.data)}catch{return}
    if(data.type==="status"){$("liveState").textContent=data.status==="connected"?"LIVE POŁĄCZONY":data.status==="needs_username"?"USTAW NICK":"SERWER OFFLINE";$("liveState").title=data.error||data.status;}
    if(data.type==="submission"){showEntry(data.entry);setNotice("Dodano @"+data.entry.username+" do kolejki · pozostało "+data.remaining+" zgłoszeń w limicie.");}
    if(data.type==="vip"){
-    const index=waiting.findIndex(x=>x.username.toLowerCase()===data.entry.username.toLowerCase());
+    const index=waiting.findIndex(x=>x.id===data.entry.id);
     if(index>=0){const [entry]=waiting.splice(index,1);entry.vip=true;waiting.unshift(entry);renderQueue();if(showing){showing=false;clearTimeout(window.currentShowTimer);playNext()}}
     setNotice(data.message);
    }
    if(data.type==="notice"||data.type==="limited")setNotice(data.message);
   };
-  socket.onclose=()=>{$("liveState").textContent="OFFLINE";$("serverState").textContent="Serwer: offline";setNotice("Uruchom serwer na komputerze: npm start");setTimeout(connect,3000)};
+  socket.onclose=()=>{$("liveState").textContent="SERWER OFFLINE";$("serverState").textContent="Serwer: offline";setNotice("Uruchom serwer na komputerze: npm start");if(!reconnectTimer)reconnectTimer=setTimeout(()=>{reconnectTimer=null;connect()},3000)};
   socket.onerror=()=>{try{socket.close()}catch{}};
  }
  attempt();
