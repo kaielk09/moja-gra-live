@@ -196,14 +196,50 @@ button,input{font:inherit}
  .hero{padding:24px}
 }
 
+
+/* VIP CEREMONY SCENES + QUEUE MOTION */
+.vip-ceremony{position:absolute;inset:0;z-index:5;display:none;pointer-events:none;overflow:hidden;border-radius:22px}
+.vip-ceremony.active{display:block}
+.ceremony-title{position:absolute;top:48px;left:0;right:0;text-align:center;font-size:clamp(17px,4vw,25px);font-weight:1000;letter-spacing:2px;text-shadow:0 3px 15px #000;animation:titlePop .7s both}
+.crowd{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:space-around;align-items:end;font-size:clamp(26px,7vw,42px);filter:drop-shadow(0 5px 8px #0009)}
+.crowd span{display:inline-block;animation:bow 1.15s ease-in-out infinite alternate;transform-origin:50% 85%}
+.crowd span:nth-child(2n){animation-delay:.15s}.crowd span:nth-child(3n){animation-delay:.3s}
+.vip-ceremony.mega{background:radial-gradient(ellipse at 50% 40%,#9b5bff55,transparent 65%);box-shadow:inset 0 0 55px #a855f788}
+.vip-ceremony.ultra{background:radial-gradient(ellipse at 50% 40%,#ff343455,transparent 65%);box-shadow:inset 0 0 70px #ff263caa}
+.vip-ceremony.ultra .crowd span{animation:lieBow 1.1s ease-in-out infinite alternate}
+.vip-ceremony.mega .ceremony-title{color:#e1c0ff}.vip-ceremony.ultra .ceremony-title{color:#ffb1b8}
+@keyframes bow{from{transform:rotate(0) translateY(0)}to{transform:rotate(23deg) translateY(5px)}}
+@keyframes lieBow{from{transform:rotate(0) scaleY(1)}to{transform:rotate(78deg) scaleY(.72) translateY(8px)}}
+@keyframes titlePop{0%{opacity:0;transform:translateY(-15px) scale(.8)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes auraPulse{0%,100%{filter:drop-shadow(0 0 8px var(--aura))}50%{filter:drop-shadow(0 0 24px var(--aura))}}
+.avatar.vip-frame{--aura:#ffc44d;animation:auraPulse 1.8s ease-in-out infinite}
+.avatar.mega-frame{border:2px solid #bd83ff;--aura:#b66cff;background:radial-gradient(circle at 50% 30%,#6940a0,#272044 65%,#15182b);box-shadow:0 0 0 3px #a45bff22,0 0 34px #a45bff99,inset 0 0 45px #a45bff33}
+.avatar.ultra-frame{border:2px solid #ff5368;--aura:#ff304d;background:radial-gradient(circle at 50% 30%,#8d273b,#3a1c30 65%,#171522);box-shadow:0 0 0 4px #ff304d33,0 0 45px #ff304dcc,inset 0 0 55px #ff304d44}
+.rating.mega-rating{border-color:#b77aff;box-shadow:0 0 28px #a45bff55;background:linear-gradient(145deg,#33204c,#151a29)}
+.rating.ultra-rating{border-color:#ff5368;box-shadow:0 0 34px #ff304d66;background:linear-gradient(145deg,#421d32,#151a29)}
+.vip-label.mega-label{background:linear-gradient(135deg,#f0d7ff,#a75cff);color:#260c42;box-shadow:0 3px 22px #a45bffbb;border-color:#e4c4ff}
+.vip-label.ultra-label{background:linear-gradient(135deg,#ffd0d5,#ff405b);color:#4a0712;box-shadow:0 3px 25px #ff304dcc;border-color:#ffc1ca}
+.pill.mega-pill{background:linear-gradient(110deg,#ead5ff,#a85cff);color:#2c1045;border-color:#e0bdff}
+.pill.ultra-pill{background:linear-gradient(110deg,#ffd1d7,#ff405b);color:#4a0712;border-color:#ffc1ca}
+.queue .pill{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,box-shadow .4s}
+.queue .pill.vip-arrive{animation:vipArrive .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes vipArrive{0%{transform:translateX(90px) scale(.7);opacity:0}65%{transform:translateX(-8px) scale(1.08)}100%{transform:translateX(0) scale(1);opacity:1}}
+.tier-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tier{padding:11px 8px;border-radius:14px;text-align:center;font-size:10px;font-weight:950;letter-spacing:.7px;border:1px solid}
+.tier b{display:block;font-size:18px;margin-bottom:3px}
+.tier.basic{background:linear-gradient(145deg,#352b19,#171c29);border-color:#9a783b;color:#ffe1a0}
+.tier.mega{background:linear-gradient(145deg,#382052,#17172c);border-color:#a56ce2;color:#e3c2ff}
+.tier.ultra{background:linear-gradient(145deg,#4b1d30,#1b1729);border-color:#e34b65;color:#ffc0c8}
+@media(max-width:360px){.tier-legend{gap:5px}.tier{padding:9px 3px;font-size:9px}.tier b{font-size:15px}}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><strong>MOJA GRA LIVE</strong><small>ROBLOX AVATAR RATING</small></div></div><div class="live"><i class="dot"></i><span id="liveState">ŁĄCZENIE</span></div></header>
 <section class="hero"><div class="eyebrow">✦ LIVE AVATAR SHOW</div><h1>Oceń swój<br>styl Roblox!</h1><p>Wpisz nick Roblox na czacie LIVE i wskocz do kolejki. Jeden nick może zgłosić awatar maksymalnie 10 razy w ciągu 5 minut. Każdy awatar dostaje ocenę od 1 do 5 gwiazdek.</p>
-<div class="stage"><div class="avatar" id="avatar"><div class="placeholder"><span class="cube">◇</span>Czekamy na<br>pierwszy awatar</div></div><div class="rating" id="rating"><small>OCENA STYLU</small><div class="stars" id="stars">☆☆☆☆☆</div><div class="score" id="score">—<span> / 5</span></div><div class="who-line"><div class="who" id="nickname">Nikt jeszcze nie oceniony</div><span class="vip-tag" id="vipTag">✦ VIP</span></div><div class="sub" id="subline">Twój nick może być następny!</div></div></div></section>
+<div class="stage"><div class="avatar" id="avatar"><div class="placeholder"><span class="cube">◇</span>Czekamy na<br>pierwszy awatar</div></div><div class="rating" id="rating"><small>OCENA STYLU</small><div class="stars" id="stars">☆☆☆☆☆</div><div class="score" id="score">—<span> / 5</span></div><div class="who-line"><div class="who" id="nickname">Nikt jeszcze nie oceniony</div><span class="vip-tag" id="vipTag">✦ VIP</span></div><div class="sub" id="subline">Twój nick może być następny!</div></div></div><div class="vip-ceremony" id="vipCeremony"><div class="ceremony-title" id="ceremonyTitle"></div><div class="crowd"><span>🧍</span><span>🧍</span><span>🧍</span><span>🧍</span><span>🧍</span></div></div></section>
 <section class="section"><div class="section-head"><strong>ANALIZA AWATARA</strong><span>OCENA AUTOMATYCZNA</span></div><div class="bars" id="bars"><div class="barline"><span>Ubrania</span><div class="track"><div class="fill"></div></div><b>—</b></div><div class="barline"><span>Dodatki</span><div class="track"><div class="fill"></div></div><b>—</b></div><div class="barline"><span>Elementy</span><div class="track"><div class="fill"></div></div><b>—</b></div><div class="barline"><span>Różnorodność</span><div class="track"><div class="fill"></div></div><b>—</b></div></div></section>
 <div class="bottom"><section class="mini"><h3>⌁ KOLEJKA</h3><div class="queue" id="queue"><span class="empty">Kolejka jest pusta</span></div></section><section class="mini"><h3>✧ KOMENDY CZATU</h3><div class="empty"><b>Builder123</b><br><b>!skin Builder123</b><br><b>!ocen Builder123</b><br><span style="display:block;margin-top:8px;color:#91a5bf">Każdy format dodaje awatar do kolejki.</span></div></section></div>
-<section class="section"><div class="section-head"><strong>TESTOWY CZAT LIVE</strong><span class="status" id="serverState">Serwer: sprawdzanie…</span></div><div id="chatLog" style="height:116px;overflow:auto;background:#091321;border:1px solid #263c58;border-radius:12px;padding:9px;font-size:11px;color:#b9c9dc"><div class="empty">Tutaj pojawią się wiadomości testowych widzów.</div></div><div class="test"><input id="viewerName" maxlength="32" value="Viewer123" placeholder="Nick widza"><input id="chatMessage" maxlength="100" placeholder="Wiadomość, np. Builder123"><button id="sendChat">WYŚLIJ</button></div><div class="test"><button id="sendGift" style="width:100%;min-height:42px">🎁 WYŚLIJ TESTOWY PREZENT VIP (1 MONETA)</button></div><div class="notice" id="notice">Tryb testowy: wpisz nick Roblox jako wiadomość czatu, a potem przetestuj prezent VIP.</div></section>
+<section class="section"><div class="section-head"><strong>TESTOWY CZAT LIVE</strong><span class="status" id="serverState">Serwer: sprawdzanie…</span></div><div id="chatLog" style="height:116px;overflow:auto;background:#091321;border:1px solid #263c58;border-radius:12px;padding:9px;font-size:11px;color:#b9c9dc"><div class="empty">Tutaj pojawią się wiadomości testowych widzów.</div></div><div class="test"><input id="viewerName" maxlength="32" value="Viewer123" placeholder="Nick widza"><input id="chatMessage" maxlength="100" placeholder="Wiadomość, np. Builder123"><button id="sendChat">WYŚLIJ</button></div><div class="test"><button id="sendGift" data-coins="1" style="width:100%;min-height:42px">🎁 TEST: VIP · 1 MONETA</button><div class="test gift-levels"><button type="button" data-gift="10">💜 MEGA VIP · 10</button><button type="button" data-gift="100">❤️ ULTRA VIP · 100</button></div></div><div class="notice" id="notice">Tryb testowy: wpisz nick Roblox jako wiadomość czatu, a potem przetestuj prezent VIP.</div></section>
 
 <section class="info-grid" aria-label="Zasady gry">
  <article class="info-card">
@@ -219,8 +255,8 @@ button,input{font:inherit}
   <div class="rules-note">Niepoprawny lub nieznaleziony nick nie zużywa limitu.</div>
  </article>
  <article class="info-card vip-card">
-  <h3>✦ STREFA VIP</h3>
-  <p><span class="vip-chip">VIP GIFT</span>Wpisz najpierw swój nick Roblox na czacie, a potem wyślij prezent TikTok LIVE. Awatar VIP otrzymuje złotą oprawę i wskakuje na początek kolejki. Minimalna wartość prezentu: 1 moneta.</p>
+  <h3>✦ POZIOMY PREZENTÓW</h3>
+  <div class="tier-legend"><div class="tier basic"><b>1+</b>VIP</div><div class="tier mega"><b>10+</b>MEGA VIP</div><div class="tier ultra"><b>100+</b>ULTRA VIP</div></div>
  </article>
 </section>
 
@@ -237,8 +273,9 @@ function renderQueue(){
  if(!waiting.length){root.innerHTML='<span class="empty">Kolejka jest pusta</span>';return}
  waiting.slice(0,8).forEach((item,i)=>{
   const el=document.createElement("span");
-  el.className="pill"+(item.vip?" vip-pill":"");
-  el.textContent=(item.vip?"✦ VIP · ":"")+(i===0&&showing?"▶ ":"")+item.username;
+  const tier=item.vipTier||(item.vip?"vip":"none");
+  el.className="pill"+(tier==="vip"?" vip-pill":tier==="mega"?" mega-pill":tier==="ultra"?" ultra-pill":"");
+  el.textContent=(tier==="ultra"?"❤️ ULTRA":tier==="mega"?"💜 MEGA":tier==="vip"?"✦ VIP":"")+(tier!=="none"?" · ":"")+(i===0&&showing?"▶ ":"")+item.username;
   root.appendChild(el);
  });
 }
@@ -248,10 +285,17 @@ function playNext(){
  showing=true;
  const entry=waiting[0];
  renderQueue();
- $("avatar").classList.toggle("vip-frame",!!entry.vip);
- $("avatar").innerHTML=(entry.vip?'<div class="vip-label">✦ VIP SKIN ✦</div>':"")+(entry.thumbnail?'<img alt="Awatar Roblox" src="'+entry.thumbnail+'">':'<div class="placeholder"><span class="cube">◇</span>Awatar Roblox</div>');
- $("vipTag").classList.toggle("on",!!entry.vip);
- $("rating").classList.toggle("vip-rating",!!entry.vip);
+ const tier=entry.vipTier||(entry.vip?"vip":"none");
+ $("avatar").classList.remove("vip-frame","mega-frame","ultra-frame");
+ $("avatar").classList.toggle("vip-frame",tier==="vip");
+ $("avatar").classList.toggle("mega-frame",tier==="mega");
+ $("avatar").classList.toggle("ultra-frame",tier==="ultra");
+ const label=tier==="ultra"?"❤️ ULTRA VIP":tier==="mega"?"💜 MEGA VIP":tier==="vip"?"✦ VIP":"";
+ $("avatar").innerHTML=(label?'<div class="vip-label '+(tier==="mega"?"mega-label":tier==="ultra"?"ultra-label":"")+'">'+label+'</div>':"")+(entry.thumbnail?'<img alt="Awatar Roblox" src="'+entry.thumbnail+'">':'<div class="placeholder"><span class="cube">◇</span>Awatar Roblox</div>');
+ $("vipTag").classList.toggle("on",tier!=="none");$("vipTag").textContent=label;
+ $("rating").classList.toggle("vip-rating",tier==="vip");$("rating").classList.toggle("mega-rating",tier==="mega");$("rating").classList.toggle("ultra-rating",tier==="ultra");
+ const scene=$("vipCeremony");scene.className="vip-ceremony"+(tier==="mega"?" active mega":tier==="ultra"?" active ultra":"");
+ $("ceremonyTitle").textContent=tier==="ultra"?"ULTRA VIP — UKŁON DLA LEGENDY":tier==="mega"?"MEGA VIP — WIELKI UKŁON":"";
  $("stars").textContent="★".repeat(entry.stars)+"☆".repeat(5-entry.stars);
  $("score").innerHTML=entry.stars+'<span> / 5</span>';
  $("nickname").textContent=entry.displayName+" (@"+entry.username+")";
@@ -259,7 +303,7 @@ function playNext(){
  const names=["ubrania","dodatki","elementyAwatara","różnorodność"];
  const rows=$("bars").querySelectorAll(".barline");
  names.forEach((key,i)=>{const value=entry.breakdown[key]||1;rows[i].querySelector(".fill").style.width=(value/5*100)+"%";rows[i].querySelector("b").textContent=value+"/5"});
- setNotice((entry.vip?"✦ VIP! ":"")+"Teraz oceniamy @"+entry.username+".");
+ setNotice((tier==="ultra"?"❤️ ULTRA VIP":tier==="mega"?"💜 MEGA VIP":tier==="vip"?"✦ VIP":"")+" Teraz oceniamy @"+entry.username+".");
  window.currentShowTimer=setTimeout(()=>{
   const finished=waiting.shift();
   if(finished&&socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"played",id:finished.id}));
@@ -280,7 +324,13 @@ function connect(){
    if(data.type==="submission"){showEntry(data.entry);setNotice("Dodano @"+data.entry.username+" do kolejki · pozostało "+data.remaining+" zgłoszeń w limicie.");}
    if(data.type==="vip"){
     const index=waiting.findIndex(x=>x.id===data.entry.id);
-    if(index>=0){const [entry]=waiting.splice(index,1);entry.vip=true;waiting.unshift(entry);renderQueue();if(showing){showing=false;clearTimeout(window.currentShowTimer);playNext()}}
+    if(index>=0){
+     const [entry]=waiting.splice(index,1);
+     entry.vip=true;entry.vipTier=data.entry.vipTier||"vip";
+     waiting.unshift(entry);showing=false;clearTimeout(window.currentShowTimer);
+     renderQueue();const first=$("queue").firstElementChild;if(first){first.classList.add("vip-arrive");}
+     playNext();
+    }
     setNotice(data.message);
    }
    if(data.type==="notice"||data.type==="limited")setNotice(data.message);
@@ -296,14 +346,15 @@ function sendChat(){
  if(!socket||socket.readyState!==WebSocket.OPEN)return setNotice("Serwer nie jest połączony.");
  socket.send(JSON.stringify({type:"test_chat",viewer,message}));$("chatMessage").value="";
 }
-function sendGift(){
+function sendGift(coins=1){
  const viewer=$("viewerName").value.trim()||"Viewer123";
  if(!socket||socket.readyState!==WebSocket.OPEN)return setNotice("Serwer nie jest połączony.");
- socket.send(JSON.stringify({type:"test_gift",viewer}));
+ socket.send(JSON.stringify({type:"test_gift",viewer,coins}));
 }
 $("sendChat").addEventListener("click",sendChat);
 $("chatMessage").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
-$("sendGift").addEventListener("click",sendGift);
+$("sendGift").addEventListener("click",()=>sendGift(1));
+document.querySelectorAll("[data-gift]").forEach(button=>button.addEventListener("click",()=>sendGift(Number(button.dataset.gift))));
 fetch("/health").then(r=>r.json()).then(()=>$("serverState").textContent="Serwer: dostępny · tryb testowy").catch(()=>$("serverState").textContent="Serwer: oczekuje");
 connect();
 </script></body></html>
