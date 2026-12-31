@@ -194,9 +194,12 @@ async function startTikTok() {
         return;
       }
       const [entry] = queue.splice(index, 1);
+      const vipTier = coins >= 100 ? "ultra" : coins >= 10 ? "mega" : "vip";
       entry.vip = true;
+      entry.vipTier = vipTier;
       queue.unshift(entry);
-      sendAll({ type: "vip", entry, message: `VIP! @${entry.username} wskakuje na początek kolejki.` });
+      const tierName = vipTier === "ultra" ? "ULTRA VIP" : vipTier === "mega" ? "MEGA VIP" : "VIP";
+      sendAll({ type: "vip", entry, message: `✦ ${tierName}! @${entry.username} — prezent za ${coins} monet. Awatar wskakuje na początek kolejki.` });
     });
     liveConnection.on("disconnected", () => {
       liveStatus = "offline";
