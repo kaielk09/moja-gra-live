@@ -89,14 +89,17 @@ async function submit(raw, viewer) {
     broadcast({type:"notice",message:"@" + name + ": " + e.message});
   }
 }
-function gift(viewer) {
+function gift(viewer, coins = 1) {
   const id = recentNickByViewer.get(String(viewer || "").toLowerCase());
   const i = queue.findIndex(x => x.id === id);
-  if (i < 0) return broadcast({type:"notice",message:"Najpierw wyślij nick Roblox na czacie testowym, a potem prezent VIP."});
+  if (i < 0) return broadcast({type:"notice",message:"Najpierw wyślij nick Roblox na czacie testowym, a potem prezent."});
+  const amount = Math.max(1, Number(coins) || 1);
+  const vipTier = amount >= 100 ? "ultra" : amount >= 10 ? "mega" : "vip";
   const [entry] = queue.splice(i,1);
-  entry.vip = true;
+  entry.vip = true; entry.vipTier = vipTier;
   queue.unshift(entry);
-  broadcast({type:"vip",entry,message:"✦ TESTOWY PREZENT VIP! @" + entry.username + " wskakuje na początek kolejki."});
+  const tierName = vipTier === "ultra" ? "ULTRA VIP" : vipTier === "mega" ? "MEGA VIP" : "VIP";
+  broadcast({type:"vip",entry,message:"✦ " + tierName + "! @" + entry.username + " — prezent " + amount + " monet. Awatar wskakuje na początek kolejki."});
 }
 const server = http.createServer((req,res) => {
   const pathname = new URL(req.url,"http://localhost").pathname;
@@ -130,8 +133,9 @@ wss.on("connection",ws=>{
     }
     if(d.type==="test_gift"){
       const viewer=String(d.viewer||"").trim().slice(0,32);
-      broadcast({type:"chat_message",viewer,message:"🎁 Prezent testowy VIP (1 moneta)"});
-      gift(viewer);
+      const coins=Math.max(1,Math.min(10000,Number(d.coins)||1));
+      broadcast({type:"chat_message",viewer,message:"🎁 Prezent testowy ("+coins+" monet)"});
+      gift(viewer,coins);
     }
     if(d.type==="played" && typeof d.id==="string"){
       const i=queue.findIndex(x=>x.id===d.id);
