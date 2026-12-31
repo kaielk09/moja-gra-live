@@ -63,7 +63,7 @@ async function avatarFor(id) {
     różnorodność: Math.max(1, variety)
   };
   const stars = Math.max(1, Math.min(5, Math.round(Object.values(breakdown).reduce((a,b)=>a+b,0)/4)));
-  return { thumbnail: thumb.data?.[0]?.imageUrl || "", stars, breakdown, itemCount: assets.length };
+  return { thumbnail: thumb.data?.[0]?.imageUrl || "", rigType: avatar.playerAvatarType || "R15", stars, breakdown, itemCount: assets.length };
 }
 async function submit(raw, viewer) {
   const name = nickname(raw);
@@ -83,6 +83,7 @@ async function submit(raw, viewer) {
     queue.push(entry);
     recentNickByViewer.set(viewer.toLowerCase(), entry.id);
     broadcast({type:"submission",entry,remaining:limit.remaining});
+    broadcast({type:"snapshot",queue});
   } catch (e) {
     const key=name.toLowerCase();
     submissions.set(key,(submissions.get(key)||[]).filter(t=>t!==limit.timestamp));
@@ -100,6 +101,7 @@ function gift(viewer, coins = 1) {
   queue.unshift(entry);
   const tierName = vipTier === "ultra" ? "ULTRA VIP" : vipTier === "mega" ? "MEGA VIP" : "VIP";
   broadcast({type:"vip",entry,message:"✦ " + tierName + "! @" + entry.username + " — prezent " + amount + " monet. Awatar wskakuje na początek kolejki."});
+  broadcast({type:"snapshot",queue});
 }
 const server = http.createServer((req,res) => {
   const pathname = new URL(req.url,"http://localhost").pathname;
@@ -139,7 +141,10 @@ wss.on("connection",ws=>{
     }
     if(d.type==="played" && typeof d.id==="string"){
       const i=queue.findIndex(x=>x.id===d.id);
-      if(i>=0) queue.splice(i,1);
+      if(i>=0) {
+        queue.splice(i,1);
+        broadcast({type:"snapshot",queue});
+      }
     }
   });
   ws.on("close",()=>clients.delete(ws));
